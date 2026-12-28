@@ -18,6 +18,10 @@ import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.EditText;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -64,6 +68,7 @@ public class MainActivity extends Activity {
     private final List<Linha> linhas = new ArrayList<>();
     private final Set<Contato> marcados = new LinkedHashSet<>();
     private Filtro filtro = Filtro.REPETIDOS;
+    private String busca = "";
 
     private TextView resumo;
     private Button botaoApagar;
@@ -115,6 +120,22 @@ public class MainActivity extends Activity {
         rolagem.addView(filtros);
         raiz.addView(rolagem);
 
+        EditText campoBusca = new EditText(this);
+        campoBusca.setHint("🔍 Pesquisar por nome ou número");
+        campoBusca.setSingleLine(true);
+        campoBusca.setInputType(InputType.TYPE_CLASS_TEXT);
+        LinearLayout.LayoutParams pBusca = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pBusca.setMargins(dp(12), dp(4), dp(12), 0);
+        campoBusca.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence t, int a, int b, int c) {}
+            public void onTextChanged(CharSequence t, int a, int b, int c) {}
+            public void afterTextChanged(Editable t) {
+                busca = t.toString().trim();
+                montarLinhas(false); // pesquisar não mexe no que já está marcado
+            }
+        });
+        raiz.addView(campoBusca, pBusca);
+
         resumo = new TextView(this);
         resumo.setPadding(dp(16), dp(8), dp(16), dp(8));
         resumo.setText("Lendo os contatos…");
@@ -163,18 +184,33 @@ public class MainActivity extends Activity {
     private void trocarFiltro(Filtro novo) {
         filtro = novo;
         marcados.clear();
+        montarLinhas(true);
+    }
+
+    /** Casa com a pesquisa: parte do nome (sem ligar para maiúscula) ou parte do número (só os dígitos). */
+    private boolean casa(Contato c) {
+        if (busca.isEmpty()) return true;
+        if (c.nome != null && c.nome.toLowerCase(Locale.ROOT).contains(busca.toLowerCase(Locale.ROOT))) return true;
+        String digitos = busca.replaceAll("\\D", "");
+        if (digitos.isEmpty()) return false;
+        for (String t : c.telefones) if (t.replaceAll("\\D", "").contains(digitos)) return true;
+        return false;
+    }
+
+    private void montarLinhas(boolean sugerir) {
         linhas.clear();
         switch (filtro) {
             case REPETIDOS -> {
                 List<List<Contato>> grupos = Contatos.repetidos(todos);
+                grupos.removeIf(g -> g.stream().noneMatch(this::casa)); // mostra o grupo inteiro se alguém dele casa
                 for (List<Contato> g : grupos) {
                     linhas.add(new Linha(g.get(0).detalhe(), null, false));
                     for (int i = 0; i < g.size(); i++) {
                         linhas.add(new Linha(null, g.get(i), i == 0));
-                        if (i > 0) marcados.add(g.get(i)); // sugestão: fica o mais completo, os outros já vêm marcados
+                        if (sugerir && i > 0) marcados.add(g.get(i)); // sugestão: fica o mais completo, os outros já vêm marcados
                     }
                 }
-                resumo.setText(grupos.isEmpty() ? "Nenhum contato repetido. 👍"
+                resumo.setText(grupos.isEmpty() ? (busca.isEmpty() ? "Nenhum contato repetido. 👍" : "Nada encontrado na pesquisa.")
                         : grupos.size() + (grupos.size() == 1 ? " número repetido" : " números repetidos")
                         + ". Fica o mais completo (marcado com ★); os outros já vêm marcados para apagar — confira antes.");
             }
@@ -191,12 +227,12 @@ public class MainActivity extends Activity {
     private void preencher(Regra regra, String rotulo) {
         int n = 0;
         for (Contato c : todos) {
-            if (regra.vale(c)) {
+            if (regra.vale(c) && casa(c)) {
                 linhas.add(new Linha(null, c, false));
                 n++;
             }
         }
-        resumo.setText(n == 0 ? "Nenhum contato " + rotulo + "."
+        resumo.setText(n == 0 ? (busca.isEmpty() ? "Nenhum contato " + rotulo + "." : "Nada encontrado na pesquisa.")
                 : n + (n == 1 ? " contato " : " contatos ") + rotulo + ". Toque para marcar os que quer apagar.");
     }
 
@@ -244,7 +280,8 @@ public class MainActivity extends Activity {
                 .setMessage("Antes de apagar, o app salva um backup (arquivo .vcf) na pasta Downloads. Se se arrepender, "
                         + "é só abrir esse arquivo no celular que os contatos voltam.\n\n"
                         + "Contato da conta Google também some dos outros aparelhos dessa conta (fica 30 dias na lixeira "
-                        + "do Google Contatos).")
+                        + "do Google Contatos).\n\n"
+                        + "No WhatsApp as conversas continuam; só o nome some e aparece o número no lugar.")
                 .setNegativeButton("Cancelar", null)
                 .setPositiveButton("Fazer backup e apagar", (d, w) -> apagar())
                 .show();
