@@ -3,3 +3,4 @@
 /.gradle
 *.apk
 local.properties
+/publicar

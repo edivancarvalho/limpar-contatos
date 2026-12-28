@@ -12,6 +12,21 @@ android {
                 keyPassword 'android'
             }
         }
+        oficial {
+            def chave = System.getenv('LIMPA_CHAVE_OFICIAL')
+            if (chave) {
+                storeFile file(chave)
+                storePassword System.getenv('LIMPA_SENHA')
+                keyAlias 'limpa-contatos'
+                keyPassword System.getenv('LIMPA_SENHA')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('LIMPA_CHAVE_OFICIAL')) signingConfig signingConfigs.oficial
+        }
     }
     namespace = 'br.com.carvalloc.limpacontatos'
     compileSdk = 37

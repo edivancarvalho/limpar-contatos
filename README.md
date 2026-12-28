@@ -17,6 +17,9 @@ Código: Java puro, sem bibliotecas (Android 8 ou mais novo). `Contatos.java` l�
 Gerar o APK: `scripts/gerar-apk.sh` (Docker, sem Android Studio) → `app/build/outputs/apk/debug/app-debug.apk`.
 Instalar pelo cabo: `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 
+Publicar (GitHub Releases): uma vez só, `scripts/criar-chave.sh` (chave oficial em ~/.chaves-android, fora do repo; guardar
+cópia + senha). A cada versão: subir versionCode/versionName, `scripts/gerar-apk-oficial.sh` → `publicar/limpa-contatos-X.apk`.
+
 ## Diário
 - 28/12/2026 (Claude Code): versão 1.0.0 criada, APK de teste gerado. Falta testar num celular de verdade.
 - 28/12/2026 (Claude Code): pesquisa por nome ou número; aviso do WhatsApp na confirmação; chave debug fixa em ~/.cache/limpa-contatos-home (o celular aceita atualizar). Instalado no Moto E7 do Edivan.
