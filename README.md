@@ -21,5 +21,5 @@ Publicar (GitHub Releases): uma vez só, `scripts/criar-chave.sh` (chave oficial
 cópia + senha). A cada versão: subir versionCode/versionName, `scripts/gerar-apk-oficial.sh` → `publicar/limpa-contatos-X.apk`.
 
 ## Diário
-- 28/12/2026 (Claude Code): versão 1.0.0 criada, APK de teste gerado. Falta testar num celular de verdade.
-- 28/12/2026 (Claude Code): pesquisa por nome ou número; aviso do WhatsApp na confirmação; chave debug fixa em ~/.cache/limpa-contatos-home (o celular aceita atualizar). Instalado no Moto E7 do Edivan.
+- 28/12/2026: versão 1.0.0 criada, APK de teste gerado. Falta testar num celular de verdade.
+- 28/12/2026: pesquisa por nome ou número; aviso do WhatsApp na confirmação; chave debug fixa em ~/.cache/limpa-contatos-home (o celular aceita atualizar). Instalado no Moto E7 do Edivan.
